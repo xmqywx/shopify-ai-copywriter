@@ -1,0 +1,16 @@
+{
+  "name": "shopify-ai-copywriter",
+  "version": "1.0.0",
+  "description": "AI-powered product listing optimizer for Shopify stores - generates SEO titles, descriptions, and tags",
+  "type": "module",
+  "scripts": {
+    "dev": "node src/server.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

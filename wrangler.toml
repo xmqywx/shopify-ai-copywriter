@@ -1,0 +1,9 @@
+name = "shopify-ai-copywriter"
+main = "worker.js"
+compatibility_date = "2024-01-01"
+
+[vars]
+AI_BASE_URL = "https://api.deepseek.com/v1"
+AI_MODEL = "deepseek-chat"
+
+# To set API key: npx wrangler secret put AI_API_KEY

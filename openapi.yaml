@@ -1,0 +1,314 @@
+openapi: 3.0.3
+info:
+  title: Shopify AI Copywriter API
+  description: |
+    AI-powered product listing optimizer for Shopify stores. Generates SEO-optimized
+    titles, descriptions, meta tags, bullet points, and social media captions from
+    basic product information.
+
+    Supports multiple languages, tones, and target audiences. Powered by advanced
+    AI models (DeepSeek, OpenAI, or any OpenAI-compatible provider).
+  version: 1.0.0
+  contact:
+    name: Shopify AI Copywriter Support
+    email: support@shopify-ai-copywriter.com
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:3457
+    description: Local development server
+  - url: https://shopify-ai-copywriter.up.railway.app
+    description: Production (Railway)
+
+security:
+  - RapidAPIKey: []
+    RapidAPIHost: []
+
+paths:
+  /api/generate:
+    post:
+      summary: Generate product listing copy
+      description: |
+        Generates a complete, SEO-optimized product listing including title,
+        HTML description, meta tags, tags, bullet points, and a social media caption.
+        Requires at least productName and features.
+      operationId: generateProductCopy
+      tags:
+        - Copy Generation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateRequest'
+            examples:
+              basic:
+                summary: Basic product
+                value:
+                  productName: "Bamboo Water Bottle"
+                  features: "500ml, BPA-free, vacuum insulated, keeps drinks cold 24hrs"
+              detailed:
+                summary: Detailed product with all fields
+                value:
+                  productName: "Bamboo Water Bottle"
+                  category: "Drinkware"
+                  features: "500ml capacity, BPA-free Tritan plastic, vacuum insulated double wall, keeps drinks cold 24hrs and hot 12hrs, leak-proof lid, bamboo exterior"
+                  targetAudience: "Eco-conscious millennials and fitness enthusiasts"
+                  tone: "casual and energetic"
+                  language: "English"
+      responses:
+        '200':
+          description: Successfully generated product copy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerateResponse'
+              example:
+                success: true
+                data:
+                  title: "Bamboo Water Bottle - Eco-Friendly 500ml Insulated | Free Shipping"
+                  description: "<h3>Stay Hydrated, Stay Sustainable</h3><p>Meet your new favorite water bottle. Crafted with a natural bamboo exterior and BPA-free Tritan interior, this 500ml insulated bottle keeps your drinks ice-cold for 24 hours or steaming hot for 12.</p><h3>Why You'll Love It</h3><ul><li>Vacuum-insulated double wall technology</li><li>100% BPA-free and eco-friendly materials</li><li>Leak-proof lid for worry-free carrying</li></ul><p>Join thousands of eco-conscious customers making the switch. <strong>Free shipping on all orders.</strong></p>"
+                  metaTitle: "Bamboo Water Bottle | Eco-Friendly Insulated 500ml"
+                  metaDescription: "Stay hydrated sustainably with our bamboo water bottle. BPA-free, vacuum insulated, keeps drinks cold 24hrs. Free shipping & 30-day returns."
+                  tags:
+                    - bamboo
+                    - water-bottle
+                    - eco-friendly
+                    - insulated
+                    - bpa-free
+                  bulletPoints:
+                    - "Keeps drinks cold 24 hours, hot 12 hours"
+                    - "100% BPA-free Tritan construction"
+                    - "Natural bamboo exterior - sustainable & stylish"
+                    - "Leak-proof lid for on-the-go confidence"
+                    - "Free shipping with 30-day money-back guarantee"
+                  socialCaption: "Sip sustainably with our Bamboo Water Bottle! Cold for 24hrs, hot for 12hrs, and 100% eco-friendly. Link in bio! #ecofriendly #waterbottle #sustainable #shopnow #newdrop"
+        '400':
+          description: Missing required fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Product name and features are required"
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Rate limit exceeded. Try again in a minute."
+        '502':
+          description: AI service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "AI service temporarily unavailable"
+
+  /api/generate/bulk:
+    post:
+      summary: Bulk generate product listings
+      description: |
+        Generate copy for up to 10 products in a single request.
+        Available on Pro and Mega plans only.
+      operationId: bulkGenerateProductCopy
+      tags:
+        - Copy Generation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkGenerateRequest'
+      responses:
+        '200':
+          description: Bulk generation initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkGenerateResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/health:
+    get:
+      summary: Health check
+      description: Returns the API health status and whether the AI backend is configured.
+      operationId: healthCheck
+      tags:
+        - System
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: "ok"
+                configured: true
+
+components:
+  securitySchemes:
+    RapidAPIKey:
+      type: apiKey
+      in: header
+      name: X-RapidAPI-Key
+      description: Your RapidAPI application key
+    RapidAPIHost:
+      type: apiKey
+      in: header
+      name: X-RapidAPI-Host
+      description: "shopify-ai-copywriter.p.rapidapi.com"
+
+  schemas:
+    GenerateRequest:
+      type: object
+      required:
+        - productName
+        - features
+      properties:
+        productName:
+          type: string
+          description: The name of the product
+          example: "Bamboo Water Bottle"
+          maxLength: 200
+        category:
+          type: string
+          description: Product category (e.g., Drinkware, Electronics, Apparel)
+          example: "Drinkware"
+          maxLength: 100
+        features:
+          type: string
+          description: Key product features, comma-separated or as a paragraph
+          example: "500ml, BPA-free, vacuum insulated, keeps drinks cold 24hrs"
+          maxLength: 2000
+        targetAudience:
+          type: string
+          description: Who the product is for
+          example: "Eco-conscious millennials and fitness enthusiasts"
+          maxLength: 500
+        tone:
+          type: string
+          description: Writing tone/style
+          example: "casual and energetic"
+          maxLength: 100
+          enum:
+            - professional
+            - casual
+            - luxury
+            - playful
+            - technical
+            - minimal
+          default: "professional yet friendly"
+        language:
+          type: string
+          description: Output language
+          example: "English"
+          maxLength: 50
+          default: "English"
+
+    GenerateResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        demo:
+          type: boolean
+          description: True if response was generated from demo data (no AI key configured)
+        data:
+          $ref: '#/components/schemas/ProductCopy'
+
+    ProductCopy:
+      type: object
+      properties:
+        title:
+          type: string
+          description: SEO-optimized product title (max 70 chars)
+        description:
+          type: string
+          description: HTML-formatted product description (200-400 words)
+        metaTitle:
+          type: string
+          description: SEO meta title (max 60 chars)
+        metaDescription:
+          type: string
+          description: SEO meta description (max 155 chars)
+        tags:
+          type: array
+          items:
+            type: string
+          description: 5 relevant product tags
+        bulletPoints:
+          type: array
+          items:
+            type: string
+          description: 5 key benefit bullet points
+        socialCaption:
+          type: string
+          description: Instagram/Facebook caption with emojis and hashtags
+
+    BulkGenerateRequest:
+      type: object
+      required:
+        - products
+      properties:
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/GenerateRequest'
+          minItems: 1
+          maxItems: 10
+          description: Array of products to generate copy for
+
+    BulkGenerateResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              product:
+                type: string
+              status:
+                type: string
+                enum:
+                  - queued
+                  - completed
+                  - error
+              data:
+                $ref: '#/components/schemas/ProductCopy'
+              error:
+                type: string
+
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "ok"
+        configured:
+          type: boolean
+          description: Whether the AI API key is configured
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message

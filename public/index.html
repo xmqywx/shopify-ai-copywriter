@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopify AI Copywriter - Generate Converting Product Listings in Seconds</title>
+<meta name="description" content="AI-powered tool that generates SEO-optimized product titles, descriptions, tags, and social media captions for your Shopify store.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#fafafa;--surface:#fff;--border:#e5e7eb;
+  --primary:#5b21b6;--primary-light:#7c3aed;--primary-bg:rgba(91,33,182,.06);
+  --text:#111827;--muted:#6b7280;--success:#059669;--error:#dc2626;
+  --radius:12px;--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg:0 10px 25px rgba(0,0,0,.1);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+a{color:var(--primary)}
+
+/* Layout */
+.container{max-width:900px;margin:0 auto;padding:0 20px}
+
+/* Hero */
+.hero{padding:60px 0 40px;text-align:center}
+.hero .badge{display:inline-block;background:var(--primary-bg);color:var(--primary);padding:6px 16px;border-radius:20px;font-size:.8rem;font-weight:600;margin-bottom:16px;letter-spacing:.5px}
+.hero h1{font-size:2.2rem;font-weight:800;margin-bottom:12px;line-height:1.2}
+.hero h1 span{background:linear-gradient(135deg,var(--primary),var(--primary-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:1.1rem;color:var(--muted);max-width:560px;margin:0 auto}
+.stats-row{display:flex;gap:32px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+.stats-row .stat{text-align:center}
+.stats-row .stat strong{display:block;font-size:1.4rem;color:var(--primary)}
+.stats-row .stat small{color:var(--muted);font-size:.8rem}
+
+/* Form */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow);margin-bottom:24px}
+.card h2{font-size:1.3rem;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:.85rem;font-weight:600;color:var(--text)}
+.form-group small{font-size:.75rem;color:var(--muted)}
+input,select,textarea{border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:.95rem;font-family:inherit;transition:border-color .2s;background:var(--bg)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-bg)}
+textarea{resize:vertical;min-height:80px}
+
+.btn-primary{background:var(--primary);color:#fff;border:none;padding:14px 28px;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;transition:all .2s;width:100%;margin-top:8px}
+.btn-primary:hover{background:var(--primary-light);box-shadow:var(--shadow-lg)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.btn-primary.loading{position:relative;color:transparent}
+.btn-primary.loading::after{content:"";position:absolute;width:20px;height:20px;top:50%;left:50%;margin:-10px 0 0 -10px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Results */
+#results{display:none}
+.result-section{margin-bottom:20px}
+.result-section h3{font-size:.9rem;font-weight:600;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.result-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;position:relative}
+.result-box pre{white-space:pre-wrap;word-break:break-word;font-size:.9rem;font-family:'SF Mono','Fira Code',monospace}
+.copy-btn{position:absolute;top:8px;right:8px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:.75rem;cursor:pointer;color:var(--muted);transition:all .2s}
+.copy-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.copy-btn.copied{background:var(--success);color:#fff;border-color:var(--success)}
+.tags-container{display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:var(--primary-bg);color:var(--primary);padding:4px 12px;border-radius:16px;font-size:.85rem;font-weight:500}
+.bullet-list{list-style:none;padding:0}
+.bullet-list li{padding:6px 0;font-size:.95rem;display:flex;align-items:flex-start;gap:8px}
+.bullet-list li::before{content:"\2713";color:var(--success);font-weight:bold;flex-shrink:0}
+.desc-preview{line-height:1.8;font-size:.95rem}
+.desc-preview h3{font-size:1.1rem;margin:12px 0 6px;color:var(--text)}
+.desc-preview ul{padding-left:20px;margin:8px 0}
+.desc-preview li{margin:4px 0}
+
+/* Social */
+.social-box{background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);border-radius:8px;padding:20px;color:#fff;font-size:.95rem;line-height:1.6}
+
+/* Export buttons */
+.export-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.btn-export{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 18px;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--text);transition:all .2s}
+.btn-export:hover{border-color:var(--primary);color:var(--primary);box-shadow:var(--shadow)}
+.btn-export.success{background:var(--success);color:#fff;border-color:var(--success)}
+.btn-export svg{width:16px;height:16px}
+
+/* CTA */
+.cta-banner{background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:var(--radius);padding:32px;text-align:center;color:#fff;margin:40px 0}
+.cta-banner h3{font-size:1.4rem;margin-bottom:8px}
+.cta-banner p{opacity:.9;margin-bottom:16px}
+.cta-banner a{display:inline-block;background:#fff;color:var(--primary);padding:12px 24px;border-radius:8px;font-weight:600;text-decoration:none;transition:transform .2s}
+.cta-banner a:hover{transform:translateY(-2px)}
+
+/* Footer */
+footer{text-align:center;padding:32px 0;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border);margin-top:40px}
+
+/* Error */
+.error-msg{background:#fef2f2;border:1px solid #fecaca;color:var(--error);padding:12px 16px;border-radius:8px;font-size:.9rem;margin-top:12px;display:none}
+
+@media(max-width:640px){
+  .hero h1{font-size:1.6rem}
+  .form-grid{grid-template-columns:1fr}
+  .stats-row{gap:16px}
+  [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr !important}
+  [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:1fr !important}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <section class="hero">
+    <div class="badge">FREE TOOL FOR SHOPIFY SELLERS</div>
+    <h1>Turn Products Into <span>Sales Machines</span></h1>
+    <p>AI-powered copywriting that generates SEO titles, compelling descriptions, tags, and social media captions — all optimized for Shopify.</p>
+    <div class="stats-row">
+      <div class="stat"><strong>3x</strong><small>Higher CTR</small></div>
+      <div class="stat"><strong>60s</strong><small>Per Listing</small></div>
+      <div class="stat"><strong>10+</strong><small>Languages</small></div>
+    </div>
+  </section>
+
+  <div class="card">
+    <h2>Describe Your Product</h2>
+    <form id="genForm" class="form-grid">
+      <div class="form-group">
+        <label>Product Name *</label>
+        <input type="text" id="productName" placeholder="e.g. Bamboo Wireless Charger" required>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <input type="text" id="category" placeholder="e.g. Electronics, Home Decor">
+      </div>
+      <div class="form-group full">
+        <label>Key Features & Details *</label>
+        <textarea id="features" placeholder="List your product's key features, materials, dimensions, and what makes it special..." required></textarea>
+        <small>The more detail you provide, the better the copy</small>
+      </div>
+      <div class="form-group">
+        <label>Target Audience</label>
+        <input type="text" id="targetAudience" placeholder="e.g. Eco-conscious millennials">
+      </div>
+      <div class="form-group">
+        <label>Tone</label>
+        <select id="tone">
+          <option value="professional yet friendly">Professional & Friendly</option>
+          <option value="luxury and premium">Luxury & Premium</option>
+          <option value="casual and fun">Casual & Fun</option>
+          <option value="minimalist and clean">Minimalist & Clean</option>
+          <option value="urgent and persuasive">Urgent & Persuasive</option>
+          <option value="technical and detailed">Technical & Detailed</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Language</label>
+        <select id="language">
+          <option value="English">English</option>
+          <option value="Chinese (Simplified)">Chinese (Simplified)</option>
+          <option value="Spanish">Spanish</option>
+          <option value="French">French</option>
+          <option value="German">German</option>
+          <option value="Japanese">Japanese</option>
+          <option value="Korean">Korean</option>
+          <option value="Portuguese">Portuguese</option>
+          <option value="Arabic">Arabic</option>
+          <option value="Russian">Russian</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Your Shopify Store URL <small>(optional, for context)</small></label>
+        <input type="text" id="storeUrl" placeholder="mystore.myshopify.com">
+      </div>
+      <div class="form-group full">
+        <button type="submit" class="btn-primary" id="generateBtn">Generate Product Copy</button>
+        <div class="error-msg" id="errorMsg"></div>
+      </div>
+    </form>
+  </div>
+
+  <div id="results">
+    <div class="card">
+      <div id="demoBanner" style="display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 16px;border-radius:8px;margin-bottom:16px;font-size:.85rem">
+        <strong>Demo Mode</strong> — This is sample output. Connect an AI API key for real AI-generated copy.
+      </div>
+      <h2>Your Optimized Product Copy</h2>
+
+      <div class="export-row">
+        <button class="btn-export" onclick="downloadShopifyCSV()" title="Download as Shopify product import CSV">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Download Shopify CSV
+        </button>
+        <button class="btn-export" onclick="copyAllJSON(this)" title="Copy all generated fields as JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy All as JSON
+        </button>
+        <button class="btn-export" onclick="downloadHTML()" title="Download HTML description as .html file">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download HTML
+        </button>
+      </div>
+
+      <div class="result-section">
+        <h3>SEO Product Title</h3>
+        <div class="result-box">
+          <span id="resTitle"></span>
+          <button class="copy-btn" onclick="copyText('resTitle',this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="result-section">
+        <h3>Meta Title (for SEO)</h3>
+        <div class="result-box">
+          <span id="resMetaTitle"></span>
+          <button class="copy-btn" onclick="copyText('resMetaTitle',this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="result-section">
+        <h3>Meta Description</h3>
+        <div class="result-box">
+          <span id="resMetaDesc"></span>
+          <button class="copy-btn" onclick="copyText('resMetaDesc',this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="result-section">
+        <h3>Product Description</h3>
+        <div class="result-box">
+          <div id="resDesc" class="desc-preview"></div>
+          <button class="copy-btn" onclick="copyHtml('resDesc',this)">Copy HTML</button>
+        </div>
+      </div>
+
+      <div class="result-section">
+        <h3>Key Benefits</h3>
+        <ul class="bullet-list" id="resBullets"></ul>
+      </div>
+
+      <div class="result-section">
+        <h3>Product Tags</h3>
+        <div class="tags-container" id="resTags"></div>
+      </div>
+
+      <div class="result-section">
+        <h3>Social Media Caption</h3>
+        <div class="social-box">
+          <span id="resSocial"></span>
+          <button class="copy-btn" style="color:#fff;border-color:rgba(255,255,255,.5)" onclick="copyText('resSocial',this)">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Before/After Example -->
+  <div class="card" style="margin-top:32px">
+    <h2>Before vs After</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+      <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:20px">
+        <div style="font-size:.75rem;font-weight:700;color:#dc2626;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Before (Manual)</div>
+        <div style="font-size:.9rem;color:#374151">
+          <strong>Title:</strong> Blue Yoga Mat<br><br>
+          <strong>Description:</strong> This is a yoga mat. It is blue. Made of rubber. Good for yoga.<br><br>
+          <strong>Tags:</strong> yoga, mat
+        </div>
+      </div>
+      <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:20px">
+        <div style="font-size:.75rem;font-weight:700;color:#059669;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">After (AI Copywriter)</div>
+        <div style="font-size:.9rem;color:#374151">
+          <strong>Title:</strong> EcoGrip Pro Yoga Mat — Non-Slip Natural Rubber | 6mm Cushion<br><br>
+          <strong>Description:</strong> Transform your practice with the EcoGrip Pro. Designed for yogis who demand grip, comfort, and sustainability...<br><br>
+          <strong>Tags:</strong> yoga-mat, eco-friendly, non-slip, fitness, best-yoga-mat
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How It Works -->
+  <div class="card" style="margin-top:16px">
+    <h2>How It Works</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:16px;text-align:center">
+      <div>
+        <div style="font-size:2rem;margin-bottom:8px">1</div>
+        <strong style="font-size:.9rem">Describe Your Product</strong>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:4px">Enter product name, features, and target audience</p>
+      </div>
+      <div>
+        <div style="font-size:2rem;margin-bottom:8px">2</div>
+        <strong style="font-size:.9rem">AI Generates Copy</strong>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:4px">SEO title, description, meta tags, bullet points, social caption</p>
+      </div>
+      <div>
+        <div style="font-size:2rem;margin-bottom:8px">3</div>
+        <strong style="font-size:.9rem">Export & Publish</strong>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:4px">Download Shopify CSV, copy JSON, or grab the HTML</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Use Cases -->
+  <div class="card" style="margin-top:16px">
+    <h2>Built For</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
+      <div style="padding:12px;background:var(--bg);border-radius:8px;font-size:.9rem"><strong>Shopify Store Owners</strong> — Generate listings 10x faster</div>
+      <div style="padding:12px;background:var(--bg);border-radius:8px;font-size:.9rem"><strong>Dropshippers</strong> — Bulk product descriptions that convert</div>
+      <div style="padding:12px;background:var(--bg);border-radius:8px;font-size:.9rem"><strong>Agencies</strong> — White-label copy for client stores</div>
+      <div style="padding:12px;background:var(--bg);border-radius:8px;font-size:.9rem"><strong>Marketers</strong> — SEO-optimized content at scale</div>
+    </div>
+  </div>
+
+  <div class="cta-banner">
+    <h3>Need Custom AI Integration?</h3>
+    <p>Bulk listing optimization, Shopify MCP servers, n8n automation workflows — I build production-ready AI tools.</p>
+    <a href="https://www.upwork.com/freelancers/~012be85fee901e77ee" target="_blank">Hire Me on Upwork</a>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    Built by Kris &middot; AI & Full-Stack Developer &middot; <a href="https://www.upwork.com/freelancers/~012be85fee901e77ee">Upwork</a> &middot; Powered by AI
+  </div>
+</footer>
+
+<script>
+const form = document.getElementById('genForm');
+const btn = document.getElementById('generateBtn');
+const errorEl = document.getElementById('errorMsg');
+const resultsEl = document.getElementById('results');
+
+// Store last generated data for export functions
+let lastGeneratedData = null;
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorEl.style.display = 'none';
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = 'Generating...';
+  resultsEl.style.display = 'none';
+
+  const payload = {
+    productName: document.getElementById('productName').value,
+    category: document.getElementById('category').value,
+    features: document.getElementById('features').value,
+    targetAudience: document.getElementById('targetAudience').value,
+    tone: document.getElementById('tone').value,
+    language: document.getElementById('language').value
+  };
+
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const json = await res.json();
+
+    if (!res.ok || !json.success) {
+      throw new Error(json.error || 'Generation failed');
+    }
+
+    const d = json.data;
+    lastGeneratedData = d;
+
+    // Show demo banner if in demo mode
+    const demoBanner = document.getElementById('demoBanner');
+    if (json.demo) {
+      demoBanner.style.display = 'block';
+    } else {
+      demoBanner.style.display = 'none';
+    }
+    document.getElementById('resTitle').textContent = d.title || '';
+    document.getElementById('resMetaTitle').textContent = d.metaTitle || '';
+    document.getElementById('resMetaDesc').textContent = d.metaDescription || '';
+    document.getElementById('resDesc').innerHTML = d.description || '';
+
+    const bulletsEl = document.getElementById('resBullets');
+    bulletsEl.innerHTML = '';
+    (d.bulletPoints || []).forEach(b => {
+      const li = document.createElement('li');
+      li.textContent = b;
+      bulletsEl.appendChild(li);
+    });
+
+    const tagsEl = document.getElementById('resTags');
+    tagsEl.innerHTML = '';
+    (d.tags || []).forEach(t => {
+      const span = document.createElement('span');
+      span.className = 'tag';
+      span.textContent = t;
+      tagsEl.appendChild(span);
+    });
+
+    document.getElementById('resSocial').textContent = d.socialCaption || '';
+    resultsEl.style.display = 'block';
+    resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    errorEl.textContent = err.message;
+    errorEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.textContent = 'Generate Product Copy';
+  }
+});
+
+function copyText(id, btnEl) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btnEl.textContent = 'Copied!';
+    btnEl.classList.add('copied');
+    setTimeout(() => { btnEl.textContent = 'Copy'; btnEl.classList.remove('copied'); }, 1500);
+  });
+}
+
+function copyHtml(id, btnEl) {
+  const html = document.getElementById(id).innerHTML;
+  navigator.clipboard.writeText(html).then(() => {
+    btnEl.textContent = 'Copied!';
+    btnEl.classList.add('copied');
+    setTimeout(() => { btnEl.textContent = 'Copy HTML'; btnEl.classList.remove('copied'); }, 1500);
+  });
+}
+
+// --- Export Functions ---
+
+function generateHandle(title) {
+  return (title || 'product')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function escapeCSV(str) {
+  if (!str) return '';
+  str = String(str);
+  if (str.includes('"') || str.includes(',') || str.includes('\n') || str.includes('\r')) {
+    return '"' + str.replace(/"/g, '""') + '"';
+  }
+  return str;
+}
+
+function downloadShopifyCSV() {
+  if (!lastGeneratedData) return;
+  const d = lastGeneratedData;
+  const handle = generateHandle(d.title);
+  const tags = (d.tags || []).join(', ');
+  const vendor = document.getElementById('storeUrl').value || '';
+  const productType = document.getElementById('category').value || '';
+
+  const headers = ['Handle','Title','Body (HTML)','Vendor','Type','Tags','SEO Title','SEO Description'];
+  const row = [
+    handle,
+    d.title || '',
+    d.description || '',
+    vendor,
+    productType,
+    tags,
+    d.metaTitle || '',
+    d.metaDescription || ''
+  ];
+
+  const csv = headers.map(escapeCSV).join(',') + '\n' + row.map(escapeCSV).join(',') + '\n';
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = handle + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function copyAllJSON(btnEl) {
+  if (!lastGeneratedData) return;
+  const jsonStr = JSON.stringify(lastGeneratedData, null, 2);
+  navigator.clipboard.writeText(jsonStr).then(() => {
+    btnEl.classList.add('success');
+    const orig = btnEl.innerHTML;
+    btnEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
+    setTimeout(() => { btnEl.innerHTML = orig; btnEl.classList.remove('success'); }, 2000);
+  });
+}
+
+function downloadHTML() {
+  if (!lastGeneratedData) return;
+  const html = lastGeneratedData.description || '';
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const handle = generateHandle(lastGeneratedData.title);
+  a.download = handle + '-description.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>
+
+</body>
+</html>
